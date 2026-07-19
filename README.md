@@ -1,50 +1,48 @@
-# Laboratorio de Ansible con Docker
+# Práctica de Ansible con Docker
 
-## Objetivo de la práctica
+## Objetivo
 
-Configurar dos servidores Ubuntu 24.04 ejecutados como contenedores Docker y administrarlos desde Ansible. El playbook muestra información de cada host, crea archivos y directorios, utiliza un loop y ejecuta una tarea condicional para Ubuntu.
+En esta práctica levanté dos contenedores con Ubuntu 24.04 y los administré usando Ansible. La idea era comprobar la conexión con los servidores y ejecutar varias tareas desde un playbook, como crear archivos y directorios y mostrar información de cada host.
 
-## Requisitos
+## Cómo ejecutar la práctica
 
-- Docker Desktop con Docker Compose.
-- Ansible con la coleccion `community.docker`.
-- En Windows, una distribucion de WSL con Ansible y acceso al motor de Docker Desktop.
-
-## Iniciar los contenedores
-
-Desde la carpeta `ansible-lab`, ejecutar:
+Primero hay que iniciar los dos contenedores:
 
 ```bash
 docker compose up -d
 docker ps
 ```
 
-Instalar Python 3 en ambos contenedores:
+Después se instala Python 3 dentro de cada uno, ya que Ansible lo necesita para ejecutar sus módulos:
 
 ```bash
 docker exec server1 bash -c "apt update && apt install -y python3"
 docker exec server2 bash -c "apt update && apt install -y python3"
 ```
 
-## Comprobar la conexión
+Para comprobar que Ansible puede conectarse a los contenedores se usa:
 
 ```bash
 ansible docker -i inventory.ini -m ping
 ```
 
-## Ejecutar el playbook
+Si los dos servidores responden con `pong`, se puede ejecutar el playbook:
 
 ```bash
 ansible-playbook -i inventory.ini playbook.yml
 ```
 
-## Ejecución exitosa
+## Qué hace el playbook
 
-La captura debe mostrar el resumen `PLAY RECAP` con `failed=0` para ambos servidores.
+El playbook se ejecuta en `server1` y `server2`. Muestra el nombre y el sistema operativo de cada servidor, crea la carpeta `/tmp/ansible-demo`, guarda los datos del host en `info.txt` y crea las carpetas `logs`, `backup` y `config` mediante un loop. También muestra un mensaje cuando detecta que el sistema operativo es Ubuntu.
 
-![Ejecucion exitosa del playbook](images/playbook-exitoso.png)
+## Resultado
 
-## Detener el laboratorio
+Esta es la salida que obtuve al ejecutar el playbook. En el resumen final se puede ver que los dos servidores terminaron con `failed=0`.
+
+![Ejecución exitosa del playbook](images/playbook-exitoso.png)
+
+Para detener y eliminar los contenedores al terminar:
 
 ```bash
 docker compose down
